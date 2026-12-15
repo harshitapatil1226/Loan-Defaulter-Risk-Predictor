@@ -1,49 +1,373 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Loan Defaulter Predictor</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<link rel="stylesheet"
-href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+<title>Loan Risk Predictor</title>
 
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: #000000 !important;
+    color: #ffffff !important;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+.navbar {
+    background: #050505 !important;
+    border-bottom: 1px solid #292929;
+    padding: 18px 0;
+}
+
+.navbar-brand {
+    color: #ffffff !important;
+    font-weight: bold;
+    font-size: 22px;
+}
+
+.main-card {
+    max-width: 760px;
+    margin: 45px auto;
+    padding: 35px;
+    background: #101010 !important;
+    border: 1px solid #292929;
+    border-radius: 18px;
+    box-shadow: 0 15px 40px rgba(255,255,255,.04);
+}
+
+.main-title {
+    color: #ffffff !important;
+    font-weight: bold;
+}
+
+.subtitle {
+    color: #999999 !important;
+}
+
+.form-label {
+    color: #eeeeee !important;
+    font-weight: 600;
+}
+
+.form-control {
+    background: #050505 !important;
+    border: 1px solid #383838 !important;
+    color: #ffffff !important;
+    padding: 13px;
+    border-radius: 9px;
+}
+
+.form-control:focus {
+    background: #080808 !important;
+    color: #ffffff !important;
+    border-color: #ffffff !important;
+    box-shadow: 0 0 0 2px rgba(255,255,255,.12);
+}
+
+.form-control::placeholder {
+    color: #777777 !important;
+}
+
+.btn-predict {
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 14px;
+    border: none;
+    border-radius: 9px;
+    font-weight: bold;
+    transition: .3s;
+}
+
+.btn-predict:hover {
+    background: #cccccc !important;
+    color: #000000 !important;
+    transform: translateY(-2px);
+}
+
+.result-box {
+    padding: 24px;
+    border-radius: 12px;
+    margin-top: 28px;
+}
+
+.high-risk {
+    background: #260909 !important;
+    border: 1px solid #ff4444;
+    color: #ff8888 !important;
+}
+
+.low-risk {
+    background: #09200f !important;
+    border: 1px solid #22c55e;
+    color: #86efac !important;
+}
+
+.section-card {
+    background: #080808 !important;
+    border: 1px solid #292929;
+    border-radius: 12px;
+    padding: 22px;
+    margin-top: 20px;
+}
+
+.section-title {
+    color: #ffffff;
+    font-weight: bold;
+    margin-bottom: 18px;
+}
+
+.reason-item,
+.solution-item {
+    padding: 14px;
+    margin-bottom: 12px;
+    background: #141414;
+    border: 1px solid #303030;
+    border-radius: 9px;
+    color: #eeeeee;
+    line-height: 1.6;
+}
+
+.reason-item:last-child,
+.solution-item:last-child {
+    margin-bottom: 0;
+}
+
+.reason-icon {
+    color: #ff7777;
+    font-weight: bold;
+    margin-right: 8px;
+}
+
+.solution-icon {
+    color: #4ade80;
+    font-weight: bold;
+    margin-right: 8px;
+}
+
+.notice {
+    color: #facc15 !important;
+    background: #211b08 !important;
+    border: 1px solid #66500d;
+    border-radius: 9px;
+    padding: 14px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.footer {
+    text-align: center;
+    color: #777777 !important;
+    padding: 20px;
+    font-size: 13px;
+}
+
+.text-secondary {
+    color: #999999 !important;
+}
+
+@media(max-width:600px) {
+    .main-card {
+        margin: 25px 12px;
+        padding: 22px;
+    }
+
+    .section-card {
+        padding: 16px;
+    }
+}
+</style>
 </head>
 
-<body class="bg-light">
+<body>
 
-<div class="container mt-5">
+<nav class="navbar">
+<div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
 
-<h2 class="text-center">Loan Defaulter Risk Predictor</h2>
+<a class="navbar-brand text-decoration-none" href="/">
+    Loan Risk Predictor
+</a>
 
-<form action="/predict" method="post">
+<div class="d-flex align-items-center gap-2 flex-wrap">
 
-<div class="mb-3">
-<label>Age</label>
-<input type="number" name="age" class="form-control" required>
+    <span class="text-secondary small">
+        Welcome, {{ session.get('username', 'User') }}
+    </span>
+
+    <a href="/history" class="btn btn-outline-light btn-sm">
+        History
+    </a>
+
+    <a href="/logout" class="btn btn-danger btn-sm">
+        Logout
+    </a>
+
+</div>
+</div>
+</nav>
+
+<div class="container">
+
+<div class="main-card">
+
+<div class="text-center mb-4">
+
+    <h2 class="main-title">
+        Loan Defaulter Risk Predictor
+    </h2>
+
+    <p class="subtitle">
+        Machine Learning Based Loan Risk Analysis
+    </p>
+
 </div>
 
-<div class="mb-3">
-<label>Income</label>
-<input type="number" name="income" class="form-control" required>
+{% if error %}
+<div class="alert alert-danger">
+    {{ error }}
 </div>
+{% endif %}
 
-<div class="mb-3">
-<label>Loan Amount</label>
-<input type="number" name="loan" class="form-control" required>
-</div>
+<!-- INPUT FORM -->
 
-<div class="mb-3">
-<label>Credit Score</label>
-<input type="number" name="credit" class="form-control" required>
-</div>
+<form action="/predict" method="POST">
 
-<button class="btn btn-primary w-100">Predict Risk</button>
+    <div class="mb-3">
+        <label class="form-label">Age</label>
+        <input type="number" name="age"
+        class="form-control"
+        placeholder="Enter age"
+        min="18" max="100" required>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Annual Income (₹)</label>
+        <input type="number" name="income"
+        class="form-control"
+        placeholder="Enter annual income"
+        min="1" step="any" required>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Loan Amount (₹)</label>
+        <input type="number" name="loan"
+        class="form-control"
+        placeholder="Enter loan amount"
+        min="1" step="any" required>
+    </div>
+
+    <div class="mb-4">
+        <label class="form-label">Credit Score</label>
+        <input type="number" name="credit"
+        class="form-control"
+        placeholder="Enter credit score"
+        min="300" max="900" required>
+    </div>
+
+    <button type="submit" class="btn-predict w-100">
+        Analyze Loan Risk
+    </button>
 
 </form>
 
-<h3 class="text-center mt-4 text-danger">
-{{ prediction }}
-</h3>
 
+<!-- PREDICTION RESULT -->
+
+{% if prediction %}
+
+<div class="result-box
+{% if 'High Risk' in prediction %}
+high-risk
+{% else %}
+low-risk
+{% endif %}">
+
+    <h5 class="mb-2">Prediction Result</h5>
+
+    <h3 class="fw-bold mb-0">
+        {{ prediction }}
+    </h3>
+
+</div>
+
+
+<!-- REASONS SECTION -->
+
+<div class="section-card">
+
+    <h5 class="section-title">
+        {% if 'High Risk' in prediction %}
+            <span style="color:#ff7777;">Why is this customer High Risk?</span>
+        {% else %}
+            <span style="color:#4ade80;">Why is this customer Low Risk?</span>
+        {% endif %}
+    </h5>
+
+    {% for reason in reasons %}
+
+    <div class="reason-item">
+
+        <span class="reason-icon">●</span>
+        {{ reason }}
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+
+<!-- SOLUTIONS SECTION -->
+
+<div class="section-card">
+
+    <h5 class="section-title">
+        <span style="color:#4ade80;">
+            Recommended Solutions
+        </span>
+    </h5>
+
+    {% for solution in solutions %}
+
+    <div class="solution-item">
+
+        <span class="solution-icon">✓</span>
+        {{ solution }}
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+
+<!-- DISCLAIMER -->
+
+<div class="notice mt-4">
+
+    <strong>Important Note:</strong>
+
+    These reasons and suggestions are based on simple rules
+    and patterns from the training dataset. The dataset contains
+    only 10 records, so predictions are experimental and do not
+    guarantee loan approval or rejection.
+
+</div>
+
+{% endif %}
+
+</div>
+</div>
+
+<div class="footer">
+    Loan Defaulter Risk Predictor | Machine Learning Project
 </div>
 
 </body>

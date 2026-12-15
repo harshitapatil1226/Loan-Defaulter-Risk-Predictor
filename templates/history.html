@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Prediction History | Loan Predictor</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000000 !important;
+            color: #ffffff !important;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #050505 !important;
+            border-bottom: 1px solid #292929;
+            padding: 18px 0;
+        }
+
+        .navbar-brand {
+            color: #ffffff !important;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .main-card {
+            background: #101010 !important;
+            border: 1px solid #292929;
+            border-radius: 16px;
+            padding: 30px;
+            margin-top: 40px;
+            box-shadow: 0 15px 40px rgba(255,255,255,.04);
+        }
+
+        h2, h5 {
+            color: #ffffff !important;
+            font-weight: bold;
+        }
+
+        .subtitle {
+            color: #999999 !important;
+        }
+
+        .table-responsive {
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        .table {
+            margin-bottom: 0;
+            color: #ffffff !important;
+            vertical-align: middle;
+            min-width: 750px;
+        }
+
+        .table thead th {
+            background: #202020 !important;
+            color: #ffffff !important;
+            border-bottom: 1px solid #444444;
+            padding: 15px;
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            background: #101010 !important;
+            color: #dddddd !important;
+            border-bottom: 1px solid #292929;
+            padding: 15px;
+        }
+
+        .table tbody tr:hover td {
+            background: #1b1b1b !important;
+        }
+
+        .high-risk {
+            color: #ff7777 !important;
+            background: #260909 !important;
+            border: 1px solid #ff4444;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .low-risk {
+            color: #86efac !important;
+            background: #09200f !important;
+            border: 1px solid #22c55e;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .empty-message {
+            color: #999999 !important;
+            text-align: center;
+            padding: 35px !important;
+        }
+
+        .btn-dashboard {
+            background: #ffffff !important;
+            color: #000000 !important;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .btn-dashboard:hover {
+            background: #cccccc !important;
+            color: #000000 !important;
+        }
+
+        .btn-logout {
+            background: #dc3545 !important;
+            color: #ffffff !important;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        .footer {
+            text-align: center;
+            color: #777777;
+            padding: 25px;
+            font-size: 13px;
+        }
+
+        @media(max-width: 600px) {
+            .main-card {
+                padding: 18px;
+                margin: 25px 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+        <a class="navbar-brand text-decoration-none" href="/">
+            Loan Risk Predictor
+        </a>
+
+        <div class="d-flex gap-2">
+            <a href="/" class="btn-dashboard">
+                Dashboard
+            </a>
+
+            <a href="/logout" class="btn-logout">
+                Logout
+            </a>
+        </div>
+
+    </div>
+</nav>
+
+<div class="container">
+
+    <div class="main-card">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+            <div>
+                <h2>Prediction History</h2>
+
+                <p class="subtitle mb-0">
+                    View your previous loan risk predictions.
+                </p>
+            </div>
+
+            <h5 class="mb-0">
+                Total Records: {{ records|length }}
+            </h5>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Age</th>
+                        <th>Annual Income</th>
+                        <th>Loan Amount</th>
+                        <th>Credit Score</th>
+                        <th>Prediction</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in records %}
+
+                    <tr>
+                        <td>{{ record['created_at'] }}</td>
+
+                        <td>{{ record['age'] }}</td>
+
+                        <td>{{ "%.2f"|format(record['income']) }}</td>
+
+                        <td>{{ "%.2f"|format(record['loan']) }}</td>
+
+                        <td>{{ record['credit'] }}</td>
+
+                        <td>
+                            {% if 'High Risk' in record['result'] %}
+                                <span class="high-risk">
+                                    High Risk
+                                </span>
+                            {% else %}
+                                <span class="low-risk">
+                                    Low Risk
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6" class="empty-message">
+                            No prediction history found.
+                            Start by analyzing your first loan.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="footer">
+    Loan Defaulter Risk Predictor | Machine Learning Project
+</div>
+
+</body>
+</html>
